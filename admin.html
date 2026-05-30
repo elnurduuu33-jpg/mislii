@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>misli.az — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --orange: #e8450a;
+  --orange-light: #f05a1e;
+  --dark: #0d1117;
+  --card: #ffffff;
+  --bg: #f2f4f7;
+  --border: #e0e0e0;
+  --text: #222;
+  --muted: #777;
+  --green: #2ecc71;
+  --red: #e53935;
+  --blue: #1565c0;
+}
+body { font-family: 'Roboto', sans-serif; background: var(--bg); color: var(--text); }
+
+/* HEADER */
+header {
+  background: var(--dark);
+  padding: 0 28px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.logo { font-family: 'Oswald', sans-serif; font-size: 26px; color: #fff; }
+.logo span { color: var(--orange); }
+.logo small { font-family: 'Roboto', sans-serif; font-size: 11px; color: #888; font-weight: 400; margin-left: 8px; letter-spacing: 1px; text-transform: uppercase; }
+.admin-info { display: flex; align-items: center; gap: 12px; color: #bbb; font-size: 13px; }
+.admin-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; display: inline-block; }
+
+/* LOGIN GATE */
+#loginGate {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+}
+.login-box {
+  background: #fff;
+  border-radius: 12px;
+  padding: 44px 40px;
+  width: 380px;
+  border: 1px solid var(--border);
+}
+.login-box h2 { font-family: 'Oswald', sans-serif; font-size: 22px; margin-bottom: 6px; }
+.login-box p { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+.inp {
+  width: 100%; padding: 13px 16px;
+  border: 1px solid #ddd; border-radius: 6px;
+  font-size: 14px; margin-bottom: 14px;
+  font-family: 'Roboto', sans-serif;
+  outline: none; transition: border-color 0.2s;
+}
+.inp:focus { border-color: var(--orange); }
+.btn-login-admin {
+  width: 100%; background: var(--orange); color: #fff;
+  border: none; padding: 14px; border-radius: 6px;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  letter-spacing: 0.5px; font-family: 'Roboto', sans-serif;
+  transition: background 0.2s;
+}
+.btn-login-admin:hover { background: var(--orange-light); }
+#loginErr { color: var(--red); font-size: 13px; margin-top: 10px; text-align: center; display: none; }
+
+/* DASHBOARD */
+#dashboard { display: none; }
+
+/* SIDEBAR + MAIN */
+.layout { display: flex; min-height: calc(100vh - 64px); }
+.sidebar {
+  width: 220px; background: #fff;
+  border-right: 1px solid var(--border);
+  padding: 20px 0; flex-shrink: 0;
+}
+.sidebar-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 22px; font-size: 13px; font-weight: 500;
+  color: var(--muted); cursor: pointer;
+  transition: all 0.15s; border-left: 3px solid transparent;
+}
+.sidebar-item:hover { background: #fafafa; color: var(--text); }
+.sidebar-item.active { color: var(--orange); border-left-color: var(--orange); background: #fff5f2; }
+.sidebar-item .ic { font-size: 16px; width: 20px; text-align: center; }
+.sidebar-sep { height: 1px; background: var(--border); margin: 10px 0; }
+
+.main { flex: 1; padding: 28px; overflow-x: auto; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* STAT CARDS */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+.stat-card {
+  background: #fff; border-radius: 8px;
+  border: 1px solid var(--border); padding: 20px 20px 16px;
+}
+.stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+.stat-value { font-size: 28px; font-weight: 700; font-family: 'Oswald', sans-serif; }
+.stat-value.orange { color: var(--orange); }
+.stat-value.green { color: #2ecc71; }
+.stat-value.blue { color: var(--blue); }
+.stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+/* SECTION HEADER */
+.section-hdr {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: 16px;
+}
+.section-hdr h2 { font-size: 16px; font-weight: 700; }
+.search-inp {
+  padding: 8px 14px; border: 1px solid #ddd; border-radius: 6px;
+  font-size: 13px; outline: none; width: 220px;
+}
+.search-inp:focus { border-color: var(--orange); }
+
+/* TABLE */
+.table-wrap { background: #fff; border-radius: 8px; border: 1px solid var(--border); overflow: hidden; }
+table { width: 100%; border-collapse: collapse; }
+thead { background: #f8f8f8; }
+th {
+  padding: 12px 16px; text-align: left;
+  font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.4px;
+  color: var(--muted); border-bottom: 1px solid var(--border);
+}
+td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid #f5f5f5; vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafafa; }
+.badge {
+  display: inline-block; padding: 3px 10px;
+  border-radius: 20px; font-size: 11px; font-weight: 700;
+}
+.badge.green { background: #e8f5e9; color: #2e7d32; }
+.badge.red { background: #ffebee; color: #c62828; }
+.badge.gray { background: #f5f5f5; color: #666; }
+.btn-sm {
+  padding: 5px 12px; border-radius: 4px; font-size: 12px;
+  font-weight: 600; cursor: pointer; border: none;
+  font-family: 'Roboto', sans-serif; transition: all 0.15s;
+}
+.btn-sm.red { background: #ffebee; color: var(--red); }
+.btn-sm.red:hover { background: var(--red); color: #fff; }
+.btn-sm.green { background: #e8f5e9; color: #2e7d32; }
+.btn-sm.green:hover { background: #2e7d32; color: #fff; }
+.btn-sm.blue { background: #e3f2fd; color: var(--blue); }
+.btn-sm.blue:hover { background: var(--blue); color: #fff; }
+.empty-msg { text-align: center; padding: 48px; color: var(--muted); font-size: 14px; }
+
+/* USER DETAIL MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  z-index: 500; display: none; align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: #fff; border-radius: 10px;
+  padding: 32px; width: 460px; max-width: 95vw;
+  position: relative;
+}
+.modal-box h3 { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+.modal-close-btn {
+  position: absolute; top: 14px; right: 18px;
+  background: none; border: none; font-size: 22px; cursor: pointer; color: #999;
+}
+.detail-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #f5f5f5; font-size: 14px; }
+.detail-row:last-child { border: none; }
+.detail-row strong { color: var(--muted); font-weight: 500; }
+.detail-row span { font-weight: 600; }
+
+/* TOAST */
+#toast {
+  position: fixed; bottom: 28px; right: 28px;
+  background: #333; color: #fff;
+  padding: 12px 20px; border-radius: 6px;
+  font-size: 13px; display: none; z-index: 1000;
+  animation: fadeUp 0.3s ease;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ACTIVITY LOG */
+.log-item {
+  display: flex; gap: 14px; padding: 12px 16px;
+  border-bottom: 1px solid #f5f5f5; font-size: 13px;
+  background: #fff;
+}
+.log-item:last-child { border: none; }
+.log-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.log-dot.reg { background: var(--green); }
+.log-dot.login { background: var(--blue); }
+.log-time { color: var(--muted); font-size: 11px; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ADMIN LOGIN GATE -->
+<div id="loginGate">
+  <div class="login-box">
+    <h2>Admin Panel</h2>
+    <p>misli.az idarəetmə sistemi</p>
+    <input class="inp" type="text" id="adminUser" placeholder="İstifadəçi adı" value="">
+    <input class="inp" type="password" id="adminPass" placeholder="Şifrə" value="">
+    <button class="btn-login-admin" onclick="adminLogin()">DAXİL OL</button>
+    <div id="loginErr">İstifadəçi adı və ya şifrə yanlışdır!</div>
+    <div style="margin-top:16px;padding:12px;background:#fff8f5;border-radius:6px;font-size:12px;color:#999;text-align:center;">
+      Admin: <strong>admin</strong> / Şifrə: <strong>admin123</strong>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <header>
+    <div class="logo">misli<span>.az</span> <small>Admin Panel</small></div>
+    <div class="admin-info">
+      <span class="admin-dot"></span>
+      Admin aktiv
+      <button onclick="adminLogout()" style="background:none;border:1px solid #555;color:#bbb;padding:5px 14px;border-radius:4px;cursor:pointer;font-size:12px;margin-left:8px;">Çıxış</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-item active" onclick="showPage('users', this)">
+        <span class="ic">👥</span> Üzvlər
+      </div>
+      <div class="sidebar-item" onclick="showPage('stats', this)">
+        <span class="ic">📊</span> Statistika
+      </div>
+      <div class="sidebar-item" onclick="showPage('activity', this)">
+        <span class="ic">📋</span> Aktivlik Loqu
+      </div>
+      <div class="sidebar-sep"></div>
+      <div class="sidebar-item" onclick="showPage('settings', this)">
+        <span class="ic">⚙️</span> Tənzimləmələr
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+      <!-- USERS PAGE -->
+      <div id="page-users" class="page active">
+        <div class="stats-grid" id="miniStats"></div>
+        <div class="section-hdr">
+          <h2>Üzvlər siyahısı</h2>
+          <input class="search-inp" type="text" placeholder="🔍 Ad, nömrə axtar..." oninput="filterUsers(this.value)">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Ad Soyad</th>
+                <th>Mobil Nömrə</th>
+                <th>E-mail</th>
+                <th>Qeydiyyat Tarixi</th>
+                <th>Balans</th>
+                <th>Status</th>
+                <th>Əməliyyat</th>
+              </tr>
+            </thead>
+            <tbody id="usersTable"></tbody>
+          </table>
+          <div id="emptyUsers" class="empty-msg" style="display:none;">
+            Hələ heç bir üzv qeydiyyatdan keçməyib.<br><small style="font-size:12px;color:#bbb;margin-top:6px;display:block;">misli.html faylında QEYDİYYAT düyməsini sınayın.</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS PAGE -->
+      <div id="page-stats" class="page">
+        <div class="section-hdr"><h2>Statistika</h2></div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div style="margin-top:24px;" class="table-wrap">
+          <table>
+            <thead><tr><th>Ad</th><th>Nömrə</th><th>Qeydiyyat Tarixi</th><th>Balans</th></tr></thead>
+            <tbody id="statsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ACTIVITY PAGE -->
+      <div id="page-activity" class="page">
+        <div class="section-hdr"><h2>Aktivlik loqu</h2></div>
+        <div class="table-wrap" id="activityLog"></div>
+      </div>
+
+      <!-- SETTINGS PAGE -->
+      <div id="page-settings" class="page">
+        <div class="section-hdr"><h2>Tənzimləmələr</h2></div>
+        <div class="table-wrap" style="padding:28px;max-width:480px;">
+          <p style="font-size:14px;color:var(--muted);margin-bottom:20px;">Admin şifrəsini dəyişdir:</p>
+          <input class="inp" type="text" id="newAdminUser" placeholder="Yeni istifadəçi adı" style="margin-bottom:10px;">
+          <input class="inp" type="password" id="newAdminPass" placeholder="Yeni şifrə" style="margin-bottom:10px;">
+          <button onclick="changeAdminCreds()" style="background:var(--orange);color:#fff;border:none;padding:11px 24px;border-radius:6px;font-size:14px;font-weight:700;cursor:pointer;">Yadda saxla</button>
+          <div style="margin-top:28px;padding-top:20px;border-top:1px solid #f0f0f0;">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Bütün üzv məlumatlarını sıfırla:</p>
+            <button onclick="clearAllUsers()" style="background:#ffebee;color:var(--red);border:1px solid #ffcdd2;padding:10px 20px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;">Bütün üzvləri sil</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- USER DETAIL MODAL -->
+<div class="modal-overlay" id="userModal" onclick="closeUserModal(event)">
+  <div class="modal-box">
+    <button class="modal-close-btn" onclick="document.getElementById('userModal').classList.remove('open')">×</button>
+    <h3>Üzv məlumatları</h3>
+    <div id="userDetail"></div>
+    <div style="margin-top:20px;display:flex;gap:10px;">
+      <button class="btn-sm red" id="modalDeleteBtn">Üzvü sil</button>
+      <button class="btn-sm blue" id="modalBlockBtn">Blok et</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─── ADMIN CREDS ───────────────────────────────────────────────
+function getAdminCreds() {
+  return JSON.parse(localStorage.getItem('misli_admin_creds') || '{"user":"admin","pass":"admin123"}');
+}
+
+function adminLogin() {
+  const u = document.getElementById('adminUser').value.trim();
+  const p = document.getElementById('adminPass').value;
+  const creds = getAdminCreds();
+  if (u === creds.user && p === creds.pass) {
+    document.getElementById('loginGate').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    loadAll();
+    logActivity('Admin daxil oldu', 'login');
+  } else {
+    document.getElementById('loginErr').style.display = 'block';
+  }
+}
+
+function adminLogout() {
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('loginGate').style.display = 'flex';
+  document.getElementById('adminUser').value = '';
+  document.getElementById('adminPass').value = '';
+}
+
+function changeAdminCreds() {
+  const u = document.getElementById('newAdminUser').value.trim();
+  const p = document.getElementById('newAdminPass').value;
+  if (!u || !p) { showToast('Sahələri doldurun!'); return; }
+  localStorage.setItem('misli_admin_creds', JSON.stringify({user: u, pass: p}));
+  showToast('✓ Admin məlumatları yeniləndi!');
+}
+
+// ─── USERS ────────────────────────────────────────────────────
+function getUsers() { return JSON.parse(localStorage.getItem('misli_users') || '[]'); }
+function saveUsers(u) { localStorage.setItem('misli_users', JSON.stringify(u)); }
+
+let currentFilter = '';
+
+function loadAll() {
+  renderMiniStats();
+  renderUsers(getUsers());
+  renderStats();
+  renderActivity();
+}
+
+function renderMiniStats() {
+  const users = getUsers();
+  const active = users.filter(u => u.status === 'Aktiv').length;
+  document.getElementById('miniStats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Ümumi Üzv</div><div class="stat-value orange">${users.length}</div><div class="stat-sub">Qeydiyyatlı</div></div>
+    <div class="stat-card"><div class="stat-label">Aktiv</div><div class="stat-value green">${active}</div><div class="stat-sub">Aktiv hesab</div></div>
+    <div class="stat-card"><div class="stat-label">Bloklu</div><div class="stat-value" style="color:var(--red)">${users.length - active}</div><div class="stat-sub">Blok edilmiş</div></div>
+    <div class="stat-card"><div class="stat-label">Bu gün</div><div class="stat-value blue">${getTodayCount(users)}</div><div class="stat-sub">Yeni qeydiyyat</div></div>
+  `;
+}
+
+function getTodayCount(users) {
+  const today = new Date().toLocaleDateString('az-AZ');
+  return users.filter(u => u.date && u.date.startsWith(today)).length;
+}
+
+function renderUsers(users) {
+  const tbody = document.getElementById('usersTable');
+  const empty = document.getElementById('emptyUsers');
+  if (!users.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  tbody.innerHTML = users.map((u, i) => `
+    <tr>
+      <td style="color:var(--muted)">${i + 1}</td>
+      <td><strong>${u.name}</strong></td>
+      <td style="font-family:monospace">${u.phone}</td>
+      <td style="color:var(--muted)">${u.email || '—'}</td>
+      <td style="color:var(--muted);font-size:12px">${u.date}</td>
+      <td><strong>${u.balance || 0} ₼</strong></td>
+      <td><span class="badge ${u.status === 'Aktiv' ? 'green' : 'red'}">${u.status}</span></td>
+      <td>
+        <button class="btn-sm blue" onclick="showUser(${u.id})" style="margin-right:4px">Bax</button>
+        <button class="btn-sm red" onclick="deleteUser(${u.id})">Sil</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterUsers(q) {
+  currentFilter = q.toLowerCase();
+  const users = getUsers().filter(u =>
+    u.name.toLowerCase().includes(currentFilter) ||
+    u.phone.includes(currentFilter) ||
+    (u.email && u.email.toLowerCase().includes(currentFilter))
+  );
+  renderUsers(users);
+}
+
+function deleteUser(id) {
+  if (!confirm('Bu üzvü silmək istədiyinizə əminsiniz?')) return;
+  const users = getUsers().filter(u => u.id !== id);
+  saveUsers(users);
+  logActivity('Üzv silindi (ID: ' + id + ')', 'login');
+  loadAll();
+  showToast('✓ Üzv silindi.');
+}
+
+function clearAllUsers() {
+  if (!confirm('Bütün üzvləri silmək istəyirsiniz? Bu əməliyyat geri qaytarıla bilməz!')) return;
+  saveUsers([]);
+  loadAll();
+  showToast('Bütün üzvlər silindi.');
+}
+
+// ─── USER DETAIL ──────────────────────────────────────────────
+function showUser(id) {
+  const u = getUsers().find(u => u.id === id);
+  if (!u) return;
+  document.getElementById('userDetail').innerHTML = `
+    <div class="detail-row"><strong>Ad Soyad</strong><span>${u.name}</span></div>
+    <div class="detail-row"><strong>Mobil Nömrə</strong><span style="font-family:monospace">${u.phone}</span></div>
+    <div class="detail-row"><strong>Şifrə</strong><span style="font-family:monospace;color:var(--orange)">${u.password}</span></div>
+    <div class="detail-row"><strong>E-mail</strong><span>${u.email || '—'}</span></div>
+    <div class="detail-row"><strong>Qeydiyyat Tarixi</strong><span>${u.date}</span></div>
+    <div class="detail-row"><strong>Balans</strong><span>${u.balance || 0} ₼</span></div>
+    <div class="detail-row"><strong>Status</strong><span class="badge ${u.status === 'Aktiv' ? 'green' : 'red'}">${u.status}</span></div>
+  `;
+  document.getElementById('modalDeleteBtn').onclick = () => { deleteUser(id); document.getElementById('userModal').classList.remove('open'); };
+  document.getElementById('modalBlockBtn').onclick = () => { toggleBlock(id); };
+  document.getElementById('modalBlockBtn').textContent = u.status === 'Aktiv' ? 'Blok et' : 'Bloku aç';
+  document.getElementById('userModal').classList.add('open');
+}
+
+function toggleBlock(id) {
+  const users = getUsers();
+  const u = users.find(u => u.id === id);
+  if (!u) return;
+  u.status = u.status === 'Aktiv' ? 'Bloklu' : 'Aktiv';
+  saveUsers(users);
+  showUser(id);
+  loadAll();
+  showToast(u.status === 'Bloklu' ? '⛔ Üzv bloklandı.' : '✓ Blok açıldı.');
+}
+
+function closeUserModal(e) {
+  if (e.target.id === 'userModal') document.getElementById('userModal').classList.remove('open');
+}
+
+// ─── STATS PAGE ───────────────────────────────────────────────
+function renderStats() {
+  const users = getUsers();
+  const active = users.filter(u => u.status === 'Aktiv').length;
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Ümumi Üzv</div><div class="stat-value orange">${users.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Aktiv Hesab</div><div class="stat-value green">${active}</div></div>
+    <div class="stat-card"><div class="stat-label">Bloklu</div><div class="stat-value" style="color:var(--red)">${users.length - active}</div></div>
+    <div class="stat-card"><div class="stat-label">Bu gün yeni</div><div class="stat-value blue">${getTodayCount(users)}</div></div>
+  `;
+  document.getElementById('statsTable').innerHTML = users.slice().reverse().map(u => `
+    <tr>
+      <td><strong>${u.name}</strong></td>
+      <td style="font-family:monospace">${u.phone}</td>
+      <td style="font-size:12px;color:var(--muted)">${u.date}</td>
+      <td>${u.balance || 0} ₼</td>
+    </tr>
+  `).join('') || '<tr><td colspan="4" class="empty-msg">Məlumat yoxdur</td></tr>';
+}
+
+// ─── ACTIVITY LOG ─────────────────────────────────────────────
+function logActivity(msg, type) {
+  const logs = JSON.parse(localStorage.getItem('misli_logs') || '[]');
+  logs.unshift({ msg, type, time: new Date().toLocaleString('az-AZ') });
+  if (logs.length > 100) logs.pop();
+  localStorage.setItem('misli_logs', JSON.stringify(logs));
+}
+
+function renderActivity() {
+  const logs = JSON.parse(localStorage.getItem('misli_logs') || '[]');
+  const el = document.getElementById('activityLog');
+  if (!logs.length) { el.innerHTML = '<div class="empty-msg">Hələ heç bir aktivlik qeyd edilməyib.</div>'; return; }
+  el.innerHTML = logs.map(l => `
+    <div class="log-item">
+      <div class="log-dot ${l.type}"></div>
+      <div>
+        <div>${l.msg}</div>
+        <div class="log-time">${l.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  el.classList.add('active');
+  if (name === 'stats') renderStats();
+  if (name === 'activity') renderActivity();
+}
+
+// ─── TOAST ────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2800);
+}
+
+// ─── AUTO REFRESH ─────────────────────────────────────────────
+setInterval(() => {
+  if (document.getElementById('dashboard').style.display !== 'none') {
+    renderMiniStats();
+    renderUsers(getUsers().filter(u =>
+      !currentFilter ||
+      u.name.toLowerCase().includes(currentFilter) ||
+      u.phone.includes(currentFilter)
+    ));
+  }
+}, 3000);
+
+// Enter key for login
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('loginGate').style.display !== 'none') adminLogin();
+});
+</script>
+</body>
+</html>

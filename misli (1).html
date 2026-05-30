@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>misli.az - İdman Mərcləri</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --orange: #e8450a;
+    --orange-light: #f05a1e;
+    --dark: #1a1a2e;
+    --darker: #0f0f1a;
+    --nav-bg: #0d1117;
+    --card-bg: #ffffff;
+    --border: #e0e0e0;
+    --text: #222;
+    --text-muted: #777;
+    --green: #2ecc71;
+    --sidebar-bg: #fff;
+  }
+
+  body { font-family: 'Roboto', sans-serif; background: #f2f4f7; color: var(--text); }
+
+  /* HEADER */
+  header {
+    background: var(--nav-bg);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo { font-family: 'Oswald', sans-serif; font-size: 28px; color: #fff; text-decoration: none; }
+  .logo span { color: var(--orange); }
+  nav { display: flex; gap: 32px; }
+  nav a {
+    color: #ccc;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    padding-bottom: 4px;
+    border-bottom: 2px solid transparent;
+  }
+  nav a:hover { color: #fff; border-bottom-color: var(--orange); }
+  .header-btns { display: flex; gap: 10px; }
+  .btn-login {
+    border: 2px solid #fff;
+    color: #fff;
+    background: transparent;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+  .btn-login:hover { background: #fff; color: var(--nav-bg); }
+  .btn-register {
+    background: var(--orange);
+    color: #fff;
+    border: 2px solid var(--orange);
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+  .btn-register:hover { background: var(--orange-light); }
+
+  /* SPORTS BAR */
+  .sports-bar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    height: 52px;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sports-bar::-webkit-scrollbar { display: none; }
+  .sport-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--text);
+    transition: all 0.2s;
+  }
+  .sport-btn:hover { background: #f0f0f0; }
+  .sport-btn.live {
+    background: var(--orange);
+    color: #fff;
+    font-weight: 700;
+  }
+  .sport-btn .icon { font-size: 16px; }
+  .coupon-bar {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: var(--orange);
+    border-radius: 4px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .coupon-label {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 14px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .coupon-count {
+    background: #1a9e4a;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.2;
+  }
+  .coupon-count small { font-size: 10px; font-weight: 400; }
+
+  /* MAIN LAYOUT */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 16px;
+    max-width: 1280px;
+    margin: 16px auto;
+    padding: 0 16px;
+  }
+
+  /* HERO BANNER */
+  .hero-banner {
+    background: linear-gradient(135deg, #1a1a2e 0%, #2d1b00 60%, #8b2500 100%);
+    border-radius: 8px;
+    padding: 40px 36px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+  }
+  .hero-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-subtitle { color: #aaa; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+  .hero-title { font-family: 'Oswald', sans-serif; font-size: 42px; font-weight: 700; color: #fff; line-height: 1.1; margin-bottom: 4px; }
+  .hero-title .highlight { color: var(--orange); }
+  .hero-sub { color: #ddd; font-size: 16px; letter-spacing: 1px; margin-bottom: 4px; }
+  .hero-dates { color: var(--orange); font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .hero-desc { color: #bbb; font-size: 12px; margin-bottom: 20px; }
+  .btn-play {
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    padding: 12px 28px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-play:hover { background: var(--orange-light); transform: translateY(-1px); }
+
+  /* POPULAR SECTION */
+  .section-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; color: var(--text); }
+  .match-card {
+    background: #fff;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid var(--border);
+    transition: box-shadow 0.2s;
+    cursor: pointer;
+  }
+  .match-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .match-teams { flex: 1; }
+  .match-league { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .league-badge {
+    background: #2196F3;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+  .league-badge.red { background: #e53935; }
+  .league-badge.green { background: #43a047; }
+  .match-name { font-size: 14px; font-weight: 600; }
+  .match-bet { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .match-bet span { color: var(--orange); font-weight: 700; }
+  .match-time { font-size: 11px; color: var(--text-muted); text-align: right; margin-right: 12px; }
+  .odds-btn {
+    background: #1565c0;
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 4px;
+    cursor: pointer;
+    min-width: 56px;
+    text-align: center;
+    transition: background 0.2s;
+  }
+  .odds-btn:hover { background: #1976D2; }
+
+  /* SIDEBAR */
+  .sidebar {}
+  .expert-card {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .expert-header {
+    background: #f8f8f8;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .expert-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .expert-avatar {
+    width: 28px; height: 28px;
+    background: var(--orange);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 12px; font-weight: 700;
+  }
+  .see-all { color: var(--orange); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .expert-match {
+    padding: 10px 16px;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .expert-match:last-child { border-bottom: none; }
+  .em-info { flex: 1; }
+  .em-teams { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .em-bet { font-size: 11px; color: var(--text-muted); }
+  .em-bet span { color: var(--orange); font-weight: 700; }
+  .em-time { font-size: 11px; color: var(--text-muted); text-align: right; margin-right: 10px; }
+  .odds-sm {
+    background: #1565c0;
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    min-width: 46px;
+    text-align: center;
+  }
+  .expert-footer {
+    background: #f8f8f8;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--border);
+  }
+  .total-info { font-size: 12px; color: var(--text-muted); }
+  .total-odds { font-size: 13px; font-weight: 700; color: var(--text); }
+  .btn-add {
+    border: 2px solid var(--orange);
+    color: var(--orange);
+    background: #fff;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+  .btn-add:hover { background: var(--orange); color: #fff; }
+  .btn-play-now {
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+  .btn-play-now:hover { background: var(--orange-light); }
+
+  /* MODAL OVERLAY */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal {
+    background: #fff;
+    border-radius: 10px;
+    padding: 36px 36px 28px;
+    width: 420px;
+    max-width: 95vw;
+    position: relative;
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+  .modal-close {
+    position: absolute;
+    top: 14px; right: 18px;
+    background: none; border: none;
+    font-size: 22px; cursor: pointer;
+    color: #999;
+    line-height: 1;
+  }
+  .modal-close:hover { color: #333; }
+  .modal-title {
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--text);
+    background: #fafafa;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: 'Roboto', sans-serif;
+  }
+  .form-input:focus { border-color: var(--orange); background: #fff; }
+  .form-hint { font-size: 11px; color: var(--text-muted); margin-top: 5px; }
+  .password-wrap { position: relative; }
+  .password-wrap .form-input { padding-right: 44px; }
+  .pw-toggle {
+    position: absolute;
+    right: 14px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer; color: #aaa; font-size: 18px;
+  }
+  .remember-row {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .remember-row input[type="checkbox"] {
+    width: 17px; height: 17px; accent-color: var(--orange); cursor: pointer;
+  }
+  .remember-row label { font-size: 14px; cursor: pointer; }
+  .forgot-link { color: var(--orange); font-size: 13px; cursor: pointer; text-decoration: none; margin-bottom: 20px; display: block; }
+  .btn-submit {
+    width: 100%;
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: background 0.2s;
+    font-family: 'Roboto', sans-serif;
+  }
+  .btn-submit:hover { background: var(--orange-light); }
+  .btn-register-modal {
+    width: 100%;
+    background: #fff;
+    color: var(--orange);
+    border: 2px solid var(--orange);
+    padding: 13px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Roboto', sans-serif;
+  }
+  .btn-register-modal:hover { background: var(--orange); color: #fff; }
+
+  /* COOKIE BAR */
+  .cookie-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(20,20,30,0.97);
+    color: #ccc;
+    font-size: 13px;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 300;
+  }
+  .cookie-bar a { color: var(--orange); }
+  .cookie-close {
+    margin-left: auto;
+    background: #e53935;
+    border: none;
+    color: #fff;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a href="#" class="logo">misli<span>.az</span></a>
+  <nav>
+    <a href="#">İDMAN</a>
+    <a href="#">VİRTUAL İDMAN</a>
+    <a href="#">LOTEREYA</a>
+    <a href="#">EPOZ-QAZAN</a>
+  </nav>
+  <div class="header-btns">
+    <button class="btn-login" onclick="openModal()">DAXİL OL</button>
+    <button class="btn-register">QEYDİYYAT</button>
+  </div>
+</header>
+
+<!-- SPORTS BAR -->
+<div class="sports-bar">
+  <button class="sport-btn live">▶ Canlı (110)</button>
+  <button class="sport-btn">⚽ Futbol (528)</button>
+  <button class="sport-btn">🏀 Basketbol (49)</button>
+  <button class="sport-btn">🎾 Tennis (33)</button>
+  <button class="sport-btn">🏐 Voleybol (2)</button>
+  <button class="sport-btn">🏒 Xokkey (7)</button>
+  <button class="sport-btn">🤾 Həndbol (64)</button>
+  <button class="sport-btn">🎱 Snooker (5)</button>
+  <div class="coupon-bar">
+    <span class="coupon-label">KUPONUM</span>
+    <div class="coupon-count">
+      <strong>0 Oyun</strong>
+      <small>Yekun Əmsal: 0,00</small>
+    </div>
+    <span style="color:#fff;padding:0 10px;font-size:18px;cursor:pointer;">▾</span>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main-layout">
+  <!-- LEFT CONTENT -->
+  <div>
+    <!-- HERO -->
+    <div class="hero-banner">
+      <div class="hero-content">
+        <div class="hero-subtitle">Tennis Turniri</div>
+        <div class="hero-title">ROLAN <span class="highlight">QARROS</span></div>
+        <div class="hero-sub">TENNİS TURNİRİ</div>
+        <div class="hero-dates">17 May – 7 İyun</div>
+        <div class="hero-desc">Fransa Açıq Böyük Dəbilqə</div>
+        <button class="btn-play">İNDİ OYNA</button>
+      </div>
+    </div>
+
+    <!-- POPULAR MATCHES -->
+    <div class="section-title">Ən çox oynanan</div>
+
+    <div class="match-card">
+      <div class="match-teams">
+        <div class="match-league"><span class="league-badge">B</span> PSJ – Arsenal</div>
+        <div class="match-bet">Oyun Nəticəsi 1X2: <span>1</span></div>
+      </div>
+      <div class="match-time">Bu Gün<br>23:00</div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="font-size:12px;color:#999;">⚽</span>
+        <button class="odds-btn">1.57</button>
+      </div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-teams">
+        <div class="match-league"><span class="league-badge red">2</span> Öster – Norrby</div>
+        <div class="match-bet">Alt/Üst : <span>ÜST</span></div>
+      </div>
+      <div class="match-time">Bu Gün<br>23:00</div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="font-size:12px;color:#999;">⚽</span>
+        <button class="odds-btn">1.35</button>
+      </div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-teams">
+        <div class="match-league"><span class="league-badge green">L</span> Leqanes – Mirandes</div>
+        <div class="match-bet">Alt/Üst 2.5: <span>ALT</span></div>
+      </div>
+      <div class="match-time">Sabah<br>23:00</div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="font-size:12px;color:#999;">⚽</span>
+        <button class="odds-btn">1.81</button>
+      </div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-teams">
+        <div class="match-league"><span class="league-badge">B</span> Palmeyras – Şapekoense</div>
+        <div class="match-bet">Oyun Nəticəsi 1X2 + Alt/Üst 2.5: <span>1+ÜST</span></div>
+      </div>
+      <div class="match-time">Sabah<br>23:00</div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="font-size:12px;color:#999;">⚽</span>
+        <button class="odds-btn">1.66</button>
+      </div>
+    </div>
+
+    <div style="text-align:right;margin-top:4px;">
+      <a href="#" style="color:var(--orange);font-size:13px;font-weight:600;text-decoration:none;">Hamısına bax ›</a>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="expert-card">
+      <div class="expert-header">
+        <div class="expert-name">
+          <div class="expert-avatar">FR</div>
+          Ekspert - Fərid Ramazanov
+        </div>
+        <a href="#" class="see-all">Hamısına bax ›</a>
+      </div>
+
+      <div class="expert-match">
+        <div class="em-info">
+          <div class="em-teams">Leqanes – Mirandes</div>
+          <div class="em-bet">Alt/Üst 2.5: <span>ALT</span></div>
+        </div>
+        <div class="em-time">Sabah<br>23:00</div>
+        <span style="font-size:12px;color:#999;margin-right:8px;">⚽</span>
+        <div class="odds-sm">1.81</div>
+      </div>
+
+      <div class="expert-match">
+        <div class="em-info">
+          <div class="em-teams">Palmeyras – Şapekoense</div>
+          <div class="em-bet">Oyun Nəticəsi 1X2 + Alt/Üst 2.5: <span>1+ÜST</span></div>
+        </div>
+        <div class="em-time">Sabah<br>23:00</div>
+        <span style="font-size:12px;color:#999;margin-right:8px;">⚽</span>
+        <div class="odds-sm">1.66</div>
+      </div>
+
+      <div class="expert-match">
+        <div class="em-info">
+          <div class="em-teams">Vasko da Qama – Atletiko Mineyro</div>
+          <div class="em-bet">Hər iki Komanda Qol Vuracaq: <span>Bəli</span></div>
+        </div>
+        <div class="em-time">Sabah<br>23:00</div>
+        <span style="font-size:12px;color:#999;margin-right:8px;">⚽</span>
+        <div class="odds-sm">1.74</div>
+      </div>
+
+      <div class="expert-footer">
+        <div>
+          <div class="total-info">Oyun sayı: 3</div>
+          <div class="total-odds">Əmsal: <strong>5,23</strong></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-add">KUPONA ARTIR</button>
+          <button class="btn-play-now">İNDİ OYNA</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal" style="display:none;" onclick="closeOnOverlay(event)">
+  <div class="modal" id="modalBox">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-title">Daxil ol</div>
+    <div id="loginMsg" style="display:none;padding:10px;border-radius:6px;margin-bottom:12px;font-size:13px;text-align:center;"></div>
+    <div class="form-group">
+      <input type="text" class="form-input" id="loginPhone" placeholder="Mobil nömrə/Üzv Nömrəsi">
+      <div class="form-hint">Mobil nömrənin əvvəlində sıfır qeyd olunmalıdır.</div>
+    </div>
+    <div class="form-group">
+      <div class="password-wrap">
+        <input type="password" class="form-input" id="pw" placeholder="Şifrə">
+        <button class="pw-toggle" onclick="togglePw()" type="button">👁</button>
+      </div>
+    </div>
+    <div class="remember-row">
+      <input type="checkbox" id="remember">
+      <label for="remember">Məni xatırla</label>
+    </div>
+    <a href="#" class="forgot-link">Şifrəni unutmusunuz?</a>
+    <button class="btn-submit" onclick="doLogin()">DAXİL OL</button>
+    <button class="btn-register-modal" onclick="openRegModal()">QEYDİYYATDAN KEÇ</button>
+  </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div class="modal-overlay" id="regModal" style="display:none;" onclick="closeRegOnOverlay(event)">
+  <div class="modal" id="regModalBox">
+    <button class="modal-close" onclick="closeRegModal()">×</button>
+    <div class="modal-title">Qeydiyyat</div>
+    <div id="regMsg" style="display:none;padding:10px;border-radius:6px;margin-bottom:12px;font-size:13px;text-align:center;"></div>
+    <div class="form-group">
+      <input type="text" class="form-input" id="regName" placeholder="Ad Soyad">
+    </div>
+    <div class="form-group">
+      <input type="text" class="form-input" id="regPhone" placeholder="Mobil nömrə (0XXXXXXXXX)">
+      <div class="form-hint">Mobil nömrənin əvvəlində sıfır qeyd olunmalıdır.</div>
+    </div>
+    <div class="form-group">
+      <input type="email" class="form-input" id="regEmail" placeholder="E-mail (istəğe bağlı)">
+    </div>
+    <div class="form-group">
+      <div class="password-wrap">
+        <input type="password" class="form-input" id="regPw" placeholder="Şifrə">
+        <button class="pw-toggle" onclick="toggleRegPw()" type="button">👁</button>
+      </div>
+    </div>
+    <button class="btn-submit" onclick="doRegister()">QEYDİYYATDAN KEÇ</button>
+    <button class="btn-register-modal" onclick="backToLogin()">DAXİL OL</button>
+  </div>
+</div>
+
+<!-- COOKIE BAR -->
+<div class="cookie-bar" id="cookieBar">
+  <span>Çərəzlərlə bağlı məlumat əldə etmək üçün <a href="#">Çərəz Siyasəti</a> ilə tanış ola və ya seçimlərinizi yeniləyə bilərsiniz.</span>
+  <button class="cookie-close" onclick="document.getElementById('cookieBar').remove()">×</button>
+</div>
+
+<script>
+  function openModal() { document.getElementById('loginModal').style.display = 'flex'; }
+  function closeModal() { document.getElementById('loginModal').style.display = 'none'; }
+  function closeOnOverlay(e) { if (e.target.id === 'loginModal') closeModal(); }
+  function togglePw() { const pw = document.getElementById('pw'); pw.type = pw.type === 'password' ? 'text' : 'password'; }
+  function toggleRegPw() { const pw = document.getElementById('regPw'); pw.type = pw.type === 'password' ? 'text' : 'password'; }
+
+  function openRegModal() {
+    document.getElementById('loginModal').style.display = 'none';
+    document.getElementById('regModal').style.display = 'flex';
+  }
+  function closeRegModal() { document.getElementById('regModal').style.display = 'none'; }
+  function closeRegOnOverlay(e) { if (e.target.id === 'regModal') closeRegModal(); }
+  function backToLogin() {
+    document.getElementById('regModal').style.display = 'none';
+    document.getElementById('loginModal').style.display = 'flex';
+  }
+
+  function showMsg(id, text, ok) {
+    const el = document.getElementById(id);
+    el.style.display = 'block';
+    el.style.background = ok ? '#e8f5e9' : '#ffebee';
+    el.style.color = ok ? '#2e7d32' : '#c62828';
+    el.textContent = text;
+  }
+
+  function getUsers() { return JSON.parse(localStorage.getItem('misli_users') || '[]'); }
+  function saveUsers(u) { localStorage.setItem('misli_users', JSON.stringify(u)); }
+
+  function doRegister() {
+    const name = document.getElementById('regName').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const pw = document.getElementById('regPw').value;
+    if (!name || !phone || !pw) { showMsg('regMsg', 'Zəhmət olmasa bütün sahələri doldurun.', false); return; }
+    const users = getUsers();
+    if (users.find(u => u.phone === phone)) { showMsg('regMsg', 'Bu nömrə artıq qeydiyyatdan keçib!', false); return; }
+    const newUser = {
+      id: Date.now(),
+      name, phone, email, password: pw,
+      date: new Date().toLocaleString('az-AZ'),
+      status: 'Aktiv',
+      balance: 0
+    };
+    users.push(newUser);
+    saveUsers(users);
+    showMsg('regMsg', '✓ Qeydiyyat uğurla tamamlandı!', true);
+    setTimeout(() => { closeRegModal(); openModal(); }, 1500);
+  }
+
+  function doLogin() {
+    const phone = document.getElementById('loginPhone').value.trim();
+    const pw = document.getElementById('pw').value;
+    if (!phone || !pw) { showMsg('loginMsg', 'Nömrə və şifrəni daxil edin.', false); return; }
+    const users = getUsers();
+    const user = users.find(u => u.phone === phone && u.password === pw);
+    if (!user) { showMsg('loginMsg', 'Nömrə və ya şifrə yanlışdır!', false); return; }
+    showMsg('loginMsg', '✓ Xoş gəldiniz, ' + user.name + '!', true);
+    setTimeout(closeModal, 1500);
+  }
+
+  window.onload = () => setTimeout(openModal, 500);
+</script>
+</body>
+</html>
